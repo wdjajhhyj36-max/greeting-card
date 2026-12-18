@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معايدة</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #070206;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+    }
+    .overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #ff77c8;
+      text-shadow: 0 0 18px rgba(255, 60, 172, 0.9);
+    }
+    #countdown {
+      font-size: clamp(5rem, 22vw, 11rem);
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    #card {
+      display: none;
+      max-width: 520px;
+      background: rgba(15, 4, 13, 0.78);
+      border: 1px solid rgba(255, 119, 200, 0.45);
+      border-radius: 20px;
+      padding: 28px 22px;
+      backdrop-filter: blur(6px);
+      animation: pop 0.5s ease forwards;
+    }
+    #card h1 {
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+      margin-bottom: 12px;
+      color: #ff9ad6;
+    }
+    #card p {
+      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      line-height: 1.7;
+      color: #ffe4f4;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="overlay">
+    <div id="countdown">3</div>
+    <div id="card">
+      <h1>كل عام وأنت بخير ✨</h1>
+      <p>يا أغلى الناس، سنة حلوة ومليانة راحة بال وفرح.</p>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ*#$%";
+    const fontSize = 16;
+    let columns = 0;
+    let drops = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(7, 2, 6, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ff3cac";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 40);
+
+    const countdownEl = document.getElementById("countdown");
+    const cardEl = document.getElementById("card");
+    let count = 3;
+
+    const timer = setInterval(() => {
+      count--;
+      if (count > 0) {
+        countdownEl.textContent = count;
+      } else {
+        clearInterval(timer);
+        countdownEl.style.display = "none";
+        cardEl.style.display = "block";
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
